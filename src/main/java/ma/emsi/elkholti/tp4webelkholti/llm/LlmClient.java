@@ -22,6 +22,8 @@ import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.rag.query.router.LanguageModelQueryRouter;
 import dev.langchain4j.rag.query.router.QueryRouter;
+import dev.langchain4j.rag.query.transformer.QueryTransformer;
+import dev.langchain4j.rag.query.transformer.CompressingQueryTransformer;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
@@ -80,13 +82,21 @@ public class LlmClient implements Serializable {
         descriptions.put(contentRetriever2,
                 "Developpement mobile, Android, Kotlin et Jetpack Compose");
 
-        // Routage
+        // Fonctionnalite 1 : Routage
 
         QueryRouter queryRouter =
                 new LanguageModelQueryRouter(model, descriptions);
 
+        // Fonctionnalite 2 : Transformation de la question
+
+        QueryTransformer queryTransformer =
+                CompressingQueryTransformer.builder()
+                        .chatModel(model)
+                        .build();
+
         RetrievalAugmentor retrievalAugmentor =
                 DefaultRetrievalAugmentor.builder()
+                        .queryTransformer(queryTransformer)
                         .queryRouter(queryRouter)
                         .build();
 
